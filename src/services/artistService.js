@@ -97,6 +97,7 @@ class ArtistService {
           image: getImageUrl(work.image),
           artistName: artist.name,
           artistSlug: artist.slug,
+          telegram: artist.telegram,
           artistPortrait: getImageUrl(artist.portrait)
         }
       }

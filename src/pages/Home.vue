@@ -52,7 +52,17 @@
 
     <!-- Блок с текстом о выставке -->
     <div class="exhibition-area">
+      <div class="about-ex">
       <SectionTitle title="О ВЫСТАВКЕ" />
+        <a 
+          href="/@/assets/images/Limbo.pdf" 
+          download="Limbo.pdf"
+          class="download-button"
+          title="Скачать каталог"
+        >
+          <span class="download-icon">↓</span>
+        </a>
+      </div>
       <p class="exhibition-text">{{ exhibitionText }}</p>
         <a 
                 href='https://www.instagram.com/katoborodina?igsh=MTJ5bHhlOHRwc3J1Mw=='
@@ -292,6 +302,20 @@ const goToArtistPage = (artist) => {
   margin: 30px 0;
 }
 
+.about-ex{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.about-ex{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
 .exhibition-text {
   font-size: 16px;
   line-height: 1.6;
@@ -305,6 +329,19 @@ const goToArtistPage = (artist) => {
 .catalog-section {
   width: 100%;
   height: 100vh;
+}
+
+.download-button{
+  padding-right: 16px;
+  font-size: 32px;
+    font-weight: 1000;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #000;
+    cursor: pointer;
+        text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
 }
 
 .carousel-wrapper {

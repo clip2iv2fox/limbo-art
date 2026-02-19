@@ -90,10 +90,11 @@
           
           <!-- Telegram -->
           <div class="form-group">
-            <label for="telegram">Telegram</label>
+            <label for="telegram">Telegram *</label>
             <input 
               type="text" 
               id="telegram" 
+              required
               v-model="form.telegram"
               placeholder="@username"
             />
@@ -120,6 +121,9 @@
         <div v-if="showSuccess" class="success-message">
           Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.
         </div>
+        <div v-if="showError" class="error-message">
+          Заявка, к сожалению, не отправилась... Обратитесь напрямую к художнику.
+        </div>
       </div>
     </div>
     
@@ -140,6 +144,7 @@ const route = useRoute()
 const work = ref(null)
 const isSubmitting = ref(false)
 const showSuccess = ref(false)
+const showError = ref(false)
 
 // Ключ для localStorage
 const STORAGE_KEY = 'user-contact-info'
@@ -195,7 +200,7 @@ const loadFormFromCache = () => {
 const saveFormToCache = () => {
   const dataToSave = {
     fullName: form.fullName,
-    phone: form.telegram ? form.phone : '', // Сохраняем телефон только если есть telegram? 
+    phone: form.phone,
     telegram: form.telegram
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave))
@@ -204,22 +209,20 @@ const saveFormToCache = () => {
 // Отправка формы
 const submitForm = async () => {
   // Проверка обязательных полей
-  if (!form.fullName || !form.phone) {
-    alert('Пожалуйста, заполните обязательные поля (ФИО и телефон)')
+  if (!form.fullName || !form.phone || !form.telegram) {
+    alert('Пожалуйста, заполните обязательные поля (ФИО, телефон, telegram)')
     return
   }
   
-  isSubmitting.value = true
-  
   // Сохраняем данные в кэш
   saveFormToCache()
-  
+  console.log(work.value)
   // Подготовка данных для отправки
   const requestData = {
     workId: work.value.id,
     workTitle: work.value.title,
     artistName: work.value.artistName,
-    artistUsername: work.value.artistUsername,
+    artistUsername: work.value.telegram,
     price: work.value.price,
     customer: {
       fullName: form.fullName,
@@ -228,22 +231,37 @@ const submitForm = async () => {
       comment: form.comment
     }
   }
-  console.log('Sending request:', requestData)
   
-  // Здесь будет реальная отправка на сервер
-  // Сейчас просто имитируем задержку
-  await new Promise(resolve => setTimeout(resolve, 1000))
+  try {
+    // Отправка на ваш сервер с ботом
+    const response = await fetch('http://45.10.246.100:3000/api/notification', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestData)
+    })
+    
+    const result = await response.json()
+    
+    if (result.success) {
+      console.log('Уведомление отправлено художнику')
+    showSuccess.value = true
+    } else {
+      console.warn('Художник не получил уведомление:', result.message)
+      // Можно показать пользователю сообщение, что художник пока не в системе
+    showError.value = true
+    }
+  } catch (error) {
+    showError.value = true
+    console.error('Ошибка отправки уведомления:', error)
+    // Здесь можно добавить уведомление пользователю
+  }
   
   // Очищаем только комментарий
   form.comment = ''
   
   isSubmitting.value = false
-  showSuccess.value = true
-  
-  // Скрываем сообщение об успехе через 5 секунд
-  setTimeout(() => {
-    showSuccess.value = false
-  }, 5000)
 }
 
 // Форматирование цены
@@ -456,6 +474,15 @@ watch([() => form.fullName, () => form.phone, () => form.telegram], () => {
   margin-top: 20px;
   padding: 15px;
   background-color: #84bd86;
+  color: white;
+  text-align: center;
+  font-size: 14px;
+}
+
+.error-message {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #bd8484;
   color: white;
   text-align: center;
   font-size: 14px;
